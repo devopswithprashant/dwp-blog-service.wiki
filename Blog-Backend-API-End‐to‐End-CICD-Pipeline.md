@@ -1,11 +1,8 @@
 
-
-
-
 ## Overview
 
 
-SDLC process & CI/CD for the Spring Boot backend api project to automates build, test, artifact publish (SNAPSHOT/RELEASE), maven based release mechanism, and environment-specific deployments. Currently artifacts are non-containerized JAR files. Only artifacts produced from a release are allowed to deploy to prod, for othercase artifacts like both SNAPSHOT or RELEASE versioned are allowed to deploy on nonprod env. Non-prod (dev, QA, stage) environments are hosted on a single EC2 instance (different directories & ports). Prod runs on an isolated EC2 in a separate VPC.
+SDLC process & CI/CD pipeline for the Spring Boot blog backend api project to automates build, test, artifact publish (SNAPSHOT/RELEASE), maven based release mechanism, and environment-specific deployments. Currently artifacts are non-containerized JAR files. Only artifacts produced from a release are allowed to deploy to prod, for othercase artifacts like both SNAPSHOT or RELEASE versioned are allowed to deploy on nonprod env. Non-prod (dev, QA, stage) environments are hosted on a single EC2 instance (different directories & ports). Prod runs on an isolated EC2 in a separate VPC.
 
 
 ## Complete Tech stack
