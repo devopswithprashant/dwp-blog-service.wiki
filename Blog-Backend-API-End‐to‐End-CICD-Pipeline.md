@@ -2,19 +2,19 @@
 ## Overview
 
 
-SDLC process & CI/CD pipeline for the Spring Boot blog backend api project to automates build, test, artifact publish (SNAPSHOT/RELEASE), maven based release mechanism, and environment-specific deployments. Currently artifacts are non-containerized JAR files. Only artifacts produced from a release are allowed to deploy to prod, for othercase artifacts like both SNAPSHOT or RELEASE versioned are allowed to deploy on nonprod env. Non-prod (dev, QA, stage) environments are hosted on a single EC2 instance (different directories & ports). Prod runs on an isolated EC2 in a separate VPC.
+SDLC process & CI/CD pipeline for the Springboot blog backend api project to automates build, test, artifact publish (SNAPSHOT/RELEASE), maven based release mechanism, and environment-specific deployments. The Application is containerized, so that the final produced artifacts is a  Docker container image. Any new changes required for a release like JAR/Config/other files, all will be include in a docker image during the build & generated image to be published on Container Registry (AWS ECR). Only artifacts produced from a release tag are allowed to deploy to prod, and othercase artifacts like both SNAPSHOT or RELEASE versioned are allowed to deploy on nonprod env. All Deployment env is on Kubernetes Cluster. Non-prod (dev, QA, stage) environments are hosted on a single AWS EKS Cluster(separated by different K8's deployments & service workload in same cluster). Prod runs on an isolated EKS cluster in a separate VPC.
 
 
 ## Complete Tech stack
 1. Application Code: Java, SpringBoot framework
 1. Build tool: Maven
-1. CI/CD Pipeline: GitLab CI/CD
+1. CI/CD Pipeline: GitHub Actions
 1. Artifactory: JFrog
 1. Version Control system: Git & GitLab
-1. Deployment hosts: 
-   1. Application: Standalone shared EC2 (nonprod), Dedicated separate EC2 in separate VPC (prod)
+1. Deployment: Kubernetes (AWS EKS)
+   1. Application: Shared AWS EKS cluster (nonprod), Dedicated separate AWS EKS cluster in separate VPC (prod)
    2. Database: Standalone shared RDS (nonprod), Dedicated separate RDS in separate VPC (prod)
-1. Deployment process: SSH + SCP for artifact transfer (CI runner → EC2), stop service → replace app.jar → start service → run healthcheck tests.
+1. Deployment process: Update the Manifest files of deployment which got the updated image tag, Connect to the Jumpserver of AWS EKS Cluster (CI runner → EC2), Apply the changes via kubetctl apply, then kubernetes will does the rest to release the new image without any downtime.
 4. Process manager: Manages the process ID for the springboot application
 5. Logging: (WIP) Enable log4j in application & implement ELK Stack
 6. Monitoring: (In Future) Enable Infra monitoring
@@ -26,28 +26,32 @@ SDLC process & CI/CD pipeline for the Spring Boot blog backend api project to au
 
 
 ## SDLC Workflow
-**Please note:** main branch is the protected branch, means no one can direct push except admin, MR is required to push change on main which also enforces code review. 
-1. Change Request Raised(Feature/Bug fixes).
-1. Create a (feature or bugfix) Branch from stable main branch.
+**Please note:** main branch is the protected branch, means no one can direct push except admin, PR is required to push change on main which also enforces code review. This is a basic flow for a release development:
+1. Change Request Raised (Feature/Bug fixes).
+1. Create a (feature or bugfix) Branch from source git ref or stable main branch.
 1. Developer can start working on that new branch, this branch cannot have the release and prod deploy jobs otherwise all jobs are present.
 1. Developer can commit their changes and it gets auto-deploy to DEV and QA env for runtime testing.
-1. Once the changes finalized & also approved by the DEV & QA Lead that development & testing is complete, afterwards DEV raise a MR from it's source branch to the main branch.
-1. As soon as we raise the MR, a MR pipeline trigger which only compiles.
-1. Code review should be happens on MR and multiple people should review the code.
-    1. When the MR reject, then dev will look into it again and fix it.
-    2. or When the MR approve, the change will be auto-merge to the main branch.
-1. Pipeline on main branch auto-trigger as soon as the changes merge, now this main branch pipeline will contains everything. These jobs will be auto-trigger sequentially: Build, test, snapshot publish, release, DEV & QA deploy, if any jobs failed then pipeline will not proceed further, but if it's all succeeded, then you can trigger the STAGE env deploy button & at the end, prod env deploy button.
+1. Once the changes finalized & also approved by the DEV & QA Lead that development & testing is complete, Afterwards DEV raise a PR from it's source branch to the main branch.
+1. As soon as we raise the PR, a PR pipeline trigger which only compiles.
+1. Code review should be happens on PR and multiple people should review the code.
+    1. When the PR reject, then dev will look into it again and fix it.
+    2. or When the PR approve, the changes will be auto-merge to the main branch.
+1. Pipeline on main branch auto-trigger as soon as the changes merge, now this main branch pipeline will contains everything. These jobs will be auto-trigger sequentially: Build, test, snapshot publish, release, DEV & QA deploy, if any jobs failed then pipeline will not proceed further, but if it's all succeeded, then STAGE env deploy auto trigger and followed by the prod deploy job. 
 
-That's how the changes has been pushed to the production env with almost negligible risk of unstable/corrupted/bug prone artifact to be deploy on prod, because if any issues found it'll be caught in earlier stages like compilation, unittest, nonprod env etc.
+That's how the changes has been pushed to the production env with almost negligible risk of unstable/corrupted/bug prone artifacts to be deploy on prod, because if any issues found it'll be caught in earlier stages like compilation, unittest, nonprod env, code review etc.
 
 
 
 
 ## CI/CD workflow (high level)
-1. MR → pipeline runs: compile (only in Merge request event)
-1. Build → package JAR (mvn install -DskipTests)
-1. Unit & Integration tests execution (mvn clean test)
-1. Artifact publish → publish snapshot jar to jfrog artifactory
+1. PR → pipeline runs: compile (only in Pull request event)
+1. Maven Build 
+   → Package JAR (mvn install -DskipTests)
+   → Unit & Integration tests execution (mvn clean test)
+   → Publish the produced maven artifacts such as jar into Jfrog Artifactory.
+1. Docker Build 
+   → build the docker image
+   → publish the docker image on Container Registry (ECR)
 1. Deployment to nonprod → Download CI snapshot jar into runner, SCPs artifact from runner to nonprod EC2 and triggers deploy script which will replace jar on target dir & restart the application. [visit here for check the sample run](https://gitlab.com/my-first-group5031428/blog-backend-restapi/-/pipelines/2079440170)
 ![Screenshot_2025-10-07_at_23.18.52](uploads/780c47e8e8d78a584543022aa6050b27/Screenshot_2025-10-07_at_23.18.52.png)
 1. Release tag (only run on main branch) → Release job trigger on main branch pipeline, create the release tag & published release artifacts into artifactory; deploy job for DEV & QA is auto-trigger& manual trigger require for STAGE env, and at the end pipeline can able to deploys artifact to production environment. Prod deploy job also require manual trigger. [visit here for check the sample run](https://gitlab.com/my-first-group5031428/blog-backend-restapi/-/pipelines/2079446849)
