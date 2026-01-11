@@ -67,23 +67,13 @@ That's how the changes has been pushed to the production env with almost negligi
 
 
 ## AWS Infrastructure Architecture
-### Production High level overview
-![Screenshot_2025-09-19_at_00.43.32](uploads/ef80a3983510ba2069b0d074cad6ab33/Screenshot_2025-09-19_at_00.43.32.png)
 
-### Production Low level overview
-![Screenshot_2025-10-07_at_21.52.53](uploads/093259396e9a033685586e5ad71e6425/Screenshot_2025-10-07_at_21.52.53.png)
-
-### Non-Production High level overview
-![Screenshot_2025-09-19_at_00.49.00](uploads/afd3b5c0d10c0f7a1f22947225e5eca3/Screenshot_2025-09-19_at_00.49.00.png)
-
-### Non-Production Low level overview
-![Screenshot_2025-10-07_at_21.50.00](uploads/0c5ad67a840fd769f90493294141d691/Screenshot_2025-10-07_at_21.50.00.png)
-
+![architecture](https://dwp-public-images.s3.us-east-1.amazonaws.com/wiki/dwp-blog-service/aws-architecture.png)
 
 
 ## Key concepts
 1. Release/protected branch gating: Only pipeline runs triggered by a main (protected) branch may deploy to prod. Non-prod deployments run can achievable from non-protected branches too.
-1. Nonprod layout (single EC2): multiple envs on same host, separated by directories and ports (e.g. /opt/apps/backend/dev → port 8080, /opt/apps/backend/qa → 8081, /opt/apps/backend/stage → 8082).
+1. Nonprod layout (single EKS cluster): multiple env on same eks cluster, separated by kubernetes deployment & service workload (e.g. deploymentDEV → serviceDEV , deploymentQA → serviceQA, deploymentSTAGE → serviceSTAGE ).
 1. Prod layout: Isolated EKS cluster in separate VPC; only release artifact deployed to prod env.
 
 
