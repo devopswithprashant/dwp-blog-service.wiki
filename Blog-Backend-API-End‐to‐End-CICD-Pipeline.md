@@ -68,7 +68,7 @@ That's how the changes has been pushed to the production env with almost negligi
 
 ## AWS Infrastructure Architecture
 
-![architecture](https://dwp-public-images.s3.us-east-1.amazonaws.com/wiki/dwp-blog-service/aws-architecture.png)
+![architecture](https://dwp-public-images.s3.us-east-1.amazonaws.com/wiki/dwp-blog-service/aws-architecture-diagram.png)
 
 
 ## Key concepts
