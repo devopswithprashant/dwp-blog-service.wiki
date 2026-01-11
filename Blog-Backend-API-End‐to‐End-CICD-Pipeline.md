@@ -44,19 +44,23 @@ That's how the changes has been pushed to the production env with almost negligi
 
 
 ## CI/CD workflow (high level)
+1. When dev is working on feature branch and feature branch build pipeline can able to build, test, publish everything but deploy access only on DEV and QA environment from feature branch. For deploy changes on STAGE and PROD, Dev needs to raise PR to main branch.
 1. PR → pipeline runs: compile (only in Pull request event)
-1. Maven Build 
-   → Package JAR (mvn install -DskipTests)
-   → Unit & Integration tests execution (mvn clean test)
-   → Publish the produced maven artifacts such as jar into Jfrog Artifactory.
-1. Docker Build 
-   → build the docker image
-   → publish the docker image on Container Registry (ECR)
-1. Deployment to nonprod → Download CI snapshot jar into runner, SCPs artifact from runner to nonprod EC2 and triggers deploy script which will replace jar on target dir & restart the application. [visit here for check the sample run](https://gitlab.com/my-first-group5031428/blog-backend-restapi/-/pipelines/2079440170)
-![Screenshot_2025-10-07_at_23.18.52](uploads/780c47e8e8d78a584543022aa6050b27/Screenshot_2025-10-07_at_23.18.52.png)
-1. Release tag (only run on main branch) → Release job trigger on main branch pipeline, create the release tag & published release artifacts into artifactory; deploy job for DEV & QA is auto-trigger& manual trigger require for STAGE env, and at the end pipeline can able to deploys artifact to production environment. Prod deploy job also require manual trigger. [visit here for check the sample run](https://gitlab.com/my-first-group5031428/blog-backend-restapi/-/pipelines/2079446849)
-![Screenshot_2025-10-07_at_23.13.34](uploads/c99fbc42742a5fd4bbe060ca59b86b3e/Screenshot_2025-10-07_at_23.13.34.png)
-1. Post-deployment checks → health endpoint
+1. Once changes pushed on main branch, then again the full build pipeline runs:
+   1. Maven Build 
+     → Package JAR (mvn install -DskipTests)
+     → Unit & Integration tests execution (mvn clean test)
+     → Publish the produced maven artifacts such as jar into Jfrog Artifactory.
+   1. Docker Build 
+     → build the docker image
+     → publish the docker image on Container Registry (ECR)
+   1. Deployment of nonprod jobs (DEV and QA environment jobs). 
+[visit here for check the sample run](https://github.com/devopswithprashant/dwp-blog-service/actions/runs/19784114136)
+
+
+1. Release tag (only run on main branch) → Release job trigger on main branch pipeline, create the release tag & published release artifacts into artifactory; Deployment of nonprod and prod jobs, DEV → QA → STAGE → PROD. 
+[visit here for check the sample run](https://github.com/devopswithprashant/dwp-blog-service/actions/runs/19786724433)
+
 
 
 
@@ -80,29 +84,14 @@ That's how the changes has been pushed to the production env with almost negligi
 ## Key concepts
 1. Release/protected branch gating: Only pipeline runs triggered by a main (protected) branch may deploy to prod. Non-prod deployments run can achievable from non-protected branches too.
 1. Nonprod layout (single EC2): multiple envs on same host, separated by directories and ports (e.g. /opt/apps/backend/dev → port 8080, /opt/apps/backend/qa → 8081, /opt/apps/backend/stage → 8082).
-1. Prod layout: Isolated EC2 in separate VPC; only release artifact deployed to prod /opt/apps/backend/prod.
+1. Prod layout: Isolated EKS cluster in separate VPC; only release artifact deployed to prod env.
 
 
 
-### Health checks & smoke tests
-1. Uses URL healthcheck for readiness verification for the target env.
-1. Post-deploy smoke test should verify a small API call and response shape.
-
-
-### Security & network
-1. SSH access restricted to CI runner IPs via Security Group / firewall.
-1. Prod EC2 in separate VPC with stricter access and no direct admin access from nonprod networks.
 
 
 ### Improvements roadmap (DevOps)
-1. Containerize backend (Docker → ECR) and deploy via ECS/Fargate for blue/green or rolling deployments.
-1. Adopt IaC (Terraform) for EC2, Security Groups, and IAM.
 1. Rollback strategy 
 1. Enable logging in application & implement infra monitoring.
 
-
-## More Readings & useful links
-- [Visit here](https://gitlab.com/my-first-group5031428/blog-backend-restapi) for project codebase repository
-- [Visit here](https://gitlab.com/my-first-group5031428/blog-backend-restapi/-/blob/main/README.md) for application documentation
-- [Visit here](https://gitlab.com/my-first-group5031428/blog-backend-restapi/-/pipelines) for project pipeline dashboard
 
