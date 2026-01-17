@@ -2,7 +2,7 @@
 ## Overview
 
 
-SDLC process & CI/CD pipeline for the Springboot blog backend api project to automates build, test, artifact publish (SNAPSHOT/RELEASE), maven based release mechanism, and environment-specific deployments. The Application is containerized, so that the final produced artifacts is a  Docker container image. Any new changes required for a release like JAR/Config/other files, all will be include in a docker image during the build & generated image to be published on Container Registry (AWS ECR). Only artifacts produced from a release tag are allowed to deploy to prod, and othercase artifacts like both SNAPSHOT or RELEASE versioned are allowed to deploy on nonprod env. All Deployment env is on Kubernetes Cluster. Non-prod (dev, QA, stage) environments are hosted on a single AWS EKS Cluster(separated by different K8's deployments & service workload in same cluster). Prod runs on an isolated EKS cluster in a separate VPC.
+This document outlines the SDLC process & CI/CD pipeline structure for the Springboot blog backend api project which use to automates build, test, artifact publish (SNAPSHOT/RELEASE), maven based release mechanism, and environment-specific deployments. The Application is containerized, so that the final produced artifacts is a  Docker container image. Any new changes required for a release like JAR/Config/other files, all will be include in a docker image during the build & generated image to be published on Container Registry (AWS ECR). Only artifacts produced from a release tag are allowed to deploy to prod, and otherwise artifacts like both SNAPSHOT or RELEASE versioned are allowed to deploy on nonprod env. All Deployment env is on Kubernetes Cluster. Non-prod (dev, QA, stage) environments are hosted on a single AWS EKS Cluster(separated by different K8's deployments & service workload in same cluster). Prod runs on an isolated EKS cluster in a separate VPC.
 
 
 ## Complete Tech stack
@@ -11,8 +11,8 @@ SDLC process & CI/CD pipeline for the Springboot blog backend api project to aut
 1. CI/CD Pipeline: GitHub Actions
 1. Artifactory: JFrog
 1. Version Control system: Git & GitLab
-1. Deployment: Kubernetes (AWS EKS)
-   1. Application: Shared AWS EKS cluster (nonprod), Dedicated separate AWS EKS cluster in separate VPC (prod)
+1. Deployment:
+   1. Application: Shared Kubernetes AWS EKS cluster (nonprod), Dedicated separate AWS EKS cluster in separate VPC (prod)
    2. Database: Standalone shared RDS (nonprod), Dedicated separate RDS in separate VPC (prod)
 1. Deployment process: Update the Manifest files of deployment which got the updated image tag, Connect to the Jumpserver of AWS EKS Cluster (CI runner → EC2), Apply the changes via kubetctl apply, then kubernetes will does the rest to release the new image without any downtime.
 4. Process manager: Manages the process ID for the springboot application
