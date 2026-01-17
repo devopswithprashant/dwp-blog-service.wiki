@@ -14,7 +14,10 @@ This document outlines the SDLC process & CI/CD pipeline structure for the Sprin
 1. Deployment:
    1. Application: Shared Kubernetes AWS EKS cluster (nonprod), Dedicated separate AWS EKS cluster in separate VPC (prod)
    2. Database: Standalone shared RDS (nonprod), Dedicated separate RDS in separate VPC (prod)
-1. Deployment process: Update the Manifest files of deployment which got the updated image tag, Connect to the Jumpserver of AWS EKS Cluster (CI runner → EC2), Apply the changes via kubetctl apply, then kubernetes will does the rest to release the new image without any downtime.
+1. Deployment process: 
+   1. Update the Manifest files of K8 deployment which got the updated image tag, 
+   2. Connect to the Jumpserver of AWS EKS Cluster (CI runner → EC2), 
+   3. Apply the changes via kubetctl apply, then kubernetes will does the rest to release the new image without any downtime.
 4. Process manager: Manages the process ID for the springboot application
 5. Logging: (WIP) Enable log4j in application & implement ELK Stack
 6. Monitoring: (In Future) Enable Infra monitoring
