@@ -10,7 +10,7 @@ This document outlines the SDLC process & CI/CD pipeline structure for the Sprin
 1. Build tool: Maven
 1. CI/CD Pipeline: GitHub Actions
 1. Artifactory: JFrog
-1. Version Control system: Git & GitLab
+1. Version Control system: Git & GitHub
 1. Deployment:
    1. Application: Shared Kubernetes AWS EKS cluster (nonprod), Dedicated separate AWS EKS cluster in separate VPC (prod)
    2. Database: Standalone shared RDS (nonprod), Dedicated separate RDS in separate VPC (prod)
