@@ -13,11 +13,11 @@ This is a home page for Devops with prashant projects documentation.
    
 
 ## Terraform project:
-1. Terraform code repo: [visit here](https://github.com/devopswithprashant/terraform-blogApp)
-2. Technical documentation: [visit here](https://github.com/devopswithprashant/terraform-blogApp/blob/main/README.md)
+1. Terraform code repo: [visit here](https://github.com/devopswithprashant/terraform-dwp)
+2. Technical documentation: [visit here](https://github.com/devopswithprashant/terraform-dwp/blob/main/README.md)
 
 
-## Kubernetes GitOps project
+## Kubernetes argoCD GitOps project
 1. Kubernetes Manifest files: [visit here](https://github.com/devopswithprashant/k8-blogApp/tree/main/apps/blog)
 1. Technical documentation: [visit here](https://github.com/devopswithprashant/k8-blogApp/blob/main/README.md)
 
